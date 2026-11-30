@@ -3,6 +3,11 @@ import * as config from '@lvce-editor/eslint-config'
 
 export default defineConfig([
   ...config.default,
+  ...config.recommendedTsconfig,
+  ...config.recommendedVirtualDom,
+  ...config.recommendedNvmrc,
+  ...config.recommendedE2e,
+  ...config.recommendedDevcontainer,
   ...config.recommendedActions,
   {
     rules: {
