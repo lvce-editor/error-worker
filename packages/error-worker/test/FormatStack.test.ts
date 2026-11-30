@@ -2,10 +2,7 @@ import { expect, test } from '@jest/globals'
 import { formatStack } from '../src/parts/FormatStack/FormatStack.ts'
 
 test('shortens same-origin https urls', () => {
-  const lines = [
-    '    at load (https://example.com/app/dist/main.js:10:2)',
-    'handler@https://example.com/app/dist/worker.js?version=1:20:4',
-  ]
+  const lines = ['    at load (https://example.com/app/dist/main.js:10:2)', 'handler@https://example.com/app/dist/worker.js?version=1:20:4']
 
   expect(formatStack(lines, 'https://example.com')).toBe(`    at load (/app/dist/main.js:10:2)
 handler@/app/dist/worker.js?version=1:20:4`)
