@@ -10,6 +10,9 @@
     },
     {
       "path": "./packages/e2e"
+    },
+    {
+      "path": "./packages/error-worker"
     }
   ]
 }
