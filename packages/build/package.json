@@ -8,10 +8,13 @@
   "license": "MIT",
   "description": "",
   "scripts": {
+    "measure": "node --experimental-strip-types src/measureMemory.ts",
+    "measure:visible": "node --experimental-strip-types src/measureMemory.ts --no-headless",
     "build:watch": "esbuild --format=esm --bundle --external:node:buffer --external:electron --external:ws --external:node:worker_threads --watch ../error-worker/src/errorWorkerMain.ts --outfile=../../.tmp/dist/dist/errorWorkerMain.js"
   },
   "devDependencies": {
     "@babel/preset-typescript": "^8.0.1",
+    "@lvce-editor/measure-memory": "^3.11.0",
     "@lvce-editor/verror": "^1.7.0",
     "@rollup/plugin-babel": "^7.1.0",
     "@rollup/plugin-node-resolve": "^16.0.3",
