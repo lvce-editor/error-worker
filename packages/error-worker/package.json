@@ -49,6 +49,7 @@
     "@lvce-editor/rpc-registry": "^9.56.0",
     "@lvce-editor/verror": "^1.7.0",
     "@lvce-editor/virtual-dom-worker": "^11.16.2",
+    "@types/node": "^22.14.1",
     "jest": "^30.5.0",
     "ky": "^2.1.0",
     "ts-jest": "^29.4.12"
