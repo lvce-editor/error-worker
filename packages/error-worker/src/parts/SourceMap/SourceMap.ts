@@ -26,10 +26,11 @@ const getOriginalPositionForLine = (lineMappings: string, column: number, state:
     }
     currentColumn += applyChunk(state, chunk)
     if (currentColumn >= column) {
+      const { originalColumn, originalLine, originalSourceFileIndex } = state
       return {
-        originalColumn: state.originalColumn,
-        originalLine: state.originalLine + 1,
-        originalSourceFileIndex: state.originalSourceFileIndex,
+        originalColumn,
+        originalLine: originalLine + 1,
+        originalSourceFileIndex,
       }
     }
   }

@@ -24,6 +24,11 @@ export default defineConfig([
     },
   },
   {
+    // This repository builds and tests with Node 26.
+    files: ['.nvmrc'],
+    rules: { 'nvmrc/valid-version': ['error', { maximumVersion: '26.12.1' }] },
+  },
+  {
     // The pinned application supplies its own Node runtime.
     files: ['.github/workflows/integration.yml'],
     rules: { 'github-actions/node-version-file': 'off', 'github-actions/on': 'off' },
