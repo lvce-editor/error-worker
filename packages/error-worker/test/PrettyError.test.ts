@@ -17,28 +17,20 @@ jest.unstable_mockModule('../src/parts/Logger/Logger.ts', () => {
   }
 })
 
-jest.unstable_mockModule('../src/parts/Ajax/Ajax.ts', () => {
-  return {
-    getJson: jest.fn(() => {
-      throw new Error('not implemented')
-    }),
-    getText: jest.fn(() => {
-      throw new Error('not implemented')
-    }),
-  }
-})
+const mockGetJson = jest.fn<(url: string) => Promise<unknown>>()
+const mockGetText = jest.fn<(url: string) => Promise<string>>()
+const mockGetOriginalPosition = jest.fn<() => Readonly<{ originalLine: number; originalColumn: number; source: string }>>()
 
-jest.unstable_mockModule('../src/parts/SourceMap/SourceMap.ts', () => {
-  return {
-    getOriginalPosition: jest.fn(() => {
-      throw new Error('not implemented')
-    }),
-  }
-})
+jest.unstable_mockModule('../src/parts/Ajax/Ajax.ts', () => ({
+  getJson: mockGetJson,
+  getText: mockGetText,
+}))
+
+jest.unstable_mockModule('../src/parts/SourceMap/SourceMap.ts', () => ({
+  getOriginalPosition: mockGetOriginalPosition,
+}))
 
 const PrettyError = await import('../src/parts/PrettyError/PrettyError.ts')
-const Ajax = await import('../src/parts/Ajax/Ajax.ts')
-const SourceMap = await import('../src/parts/SourceMap/SourceMap.ts')
 const Logger = await import('../src/parts/Logger/Logger.ts')
 
 test('print - prepared message with type', () => {
@@ -127,7 +119,7 @@ test('prepare - returns the pretty error when syntax highlighting fails', async 
 })
 
 test('prepare - fetch codeFrame', async () => {
-  jest.mocked(Ajax.getText).mockImplementation(async () => {
+  mockGetText.mockImplementation(async () => {
     return `export const handleKeyArrowDownMenuOpen = (state) => {
   const { menus } = state
   const menu = menus.at(-1)
@@ -174,7 +166,7 @@ test('prepare - fetch codeFrame', async () => {
 })
 
 test('prepare - fetch codeFrame - with sourcemap', async () => {
-  jest.mocked(Ajax.getText).mockImplementation(async (url) => {
+  mockGetText.mockImplementation(async (url) => {
     switch (url) {
       case 'test://packages/renderer-worker/dist/rendererWorkerMain.js':
         return `main();
@@ -192,7 +184,7 @@ const execute = () => {
         throw new Error(`unsupported url ${url}`)
     }
   })
-  jest.mocked(Ajax.getJson).mockImplementation(async (url) => {
+  mockGetJson.mockImplementation(async (url) => {
     switch (url) {
       case 'test://packages/renderer-worker/dist/rendererWorkerMain.js.map':
         return {
@@ -206,7 +198,7 @@ const execute = () => {
         throw new Error(`unsupported url ${url}`)
     }
   })
-  jest.mocked(SourceMap.getOriginalPosition).mockImplementation(() => {
+  mockGetOriginalPosition.mockImplementation(() => {
     return {
       originalColumn: 13,
       originalLine: 4,
@@ -238,7 +230,7 @@ const execute = () => {
 })
 
 test('prepare - fetch codeFrame - error', async () => {
-  jest.mocked(Ajax.getText).mockImplementation(async () => {
+  mockGetText.mockImplementation(async () => {
     throw new TypeError('x is not a function')
   })
   const error = new ReferenceError('Menu is not defined')
@@ -255,7 +247,7 @@ test('prepare - fetch codeFrame - error', async () => {
 })
 
 test('prepare - error without stack', async () => {
-  jest.mocked(Ajax.getText).mockImplementation(async () => {
+  mockGetText.mockImplementation(async () => {
     throw new TypeError('x is not a function')
   })
   const error = new Error()
@@ -270,7 +262,7 @@ test('prepare - error without stack', async () => {
 })
 
 test('prepare - error - with firefox stacktrace', async () => {
-  jest.mocked(Ajax.getText).mockImplementation(async () => {
+  mockGetText.mockImplementation(async () => {
     return `export const handleKeyArrowDownMenuOpen = (state) => {
   const { menus } = state
   const menu = menus.at(-1)
@@ -317,31 +309,31 @@ handleMessageFromRendererProcess@test:///packages/renderer-worker/src/parts/Rend
 })
 
 test('prepare - anonymous stack', async () => {
-  jest.mocked(Ajax.getText).mockImplementation(async () => {
+  mockGetText.mockImplementation(async () => {
     throw new Error('not implemented')
   })
   const error = new TypeError('Illegal invocation')
   error.stack = `  at HTMLElement.focus (<anonymous>:1:65)
   at Module.setFocusedIndex (ViewletTitleBarMenuBar.js:109:22)`
   const prettyError = await PrettyError.prepare(error)
-  expect(Ajax.getText).not.toHaveBeenCalled()
+  expect(mockGetText).not.toHaveBeenCalled()
   expect(prettyError).toBe(error)
 })
 
 test('prepare - debugger eval code stack', async () => {
-  jest.mocked(Ajax.getText).mockImplementation(async () => {
+  mockGetText.mockImplementation(async () => {
     throw new Error('not implemented')
   })
   const error = new ReferenceError('original is not defined')
   error.stack = `  HTMLElement.prototype.focus@debugger eval code:1:56
   setFocusedIndex@http://localhost:3000/packages/renderer-process/src/parts/ViewletTitleBarMenuBar/ViewletTitleBarMenuBar.js:109:22`
   const prettyError = await PrettyError.prepare(error)
-  expect(Ajax.getText).not.toHaveBeenCalled()
+  expect(mockGetText).not.toHaveBeenCalled()
   expect(prettyError).toBe(error)
 })
 
 test('prepare - RangeError - Maximum call stack size exceeded', async () => {
-  jest.mocked(Ajax.getText).mockImplementation(async () => {
+  mockGetText.mockImplementation(async () => {
     return `import * as Command from '../Command/Command.js'
 import * as TextSearchResultType from '../TextSearchResultType/TextSearchResultType.js'
 
@@ -399,7 +391,7 @@ export const getBulkReplacementEdits = (matches) => {
 })
 
 test('prepare - error - not implemented', async () => {
-  jest.mocked(Ajax.getText).mockImplementation(async () => {
+  mockGetText.mockImplementation(async () => {
     return `import * as FileSystemWeb from '../FileSystem/FileSystemWeb.js'
 
 export const textSearch = (scheme, root, query) => {
@@ -459,7 +451,7 @@ test('prepare - VError with code frame', async () => {
   35 |   if (!colorThemePath) {`,
   })
   const error = new VError(cause, 'Failed to apply color theme "undefined"')
-  jest.mocked(Ajax.getText).mockImplementation(async () => {
+  mockGetText.mockImplementation(async () => {
     throw new Error('not implemented')
   })
   const prettyError = await PrettyError.prepare(error)
@@ -484,7 +476,7 @@ test('prepare - VError with code frame', async () => {
     at async main (http://localhost:3000/packages/renderer-worker/src/rendererWorkerMain.js:7:3)`,
     type: 'VError',
   })
-  expect(Ajax.getText).not.toHaveBeenCalled()
+  expect(mockGetText).not.toHaveBeenCalled()
 })
 
 test('prepare - VError with AssertionError cause', async () => {
@@ -496,7 +488,7 @@ test('prepare - VError with AssertionError cause', async () => {
     at Module.startup (http://localhost:3000/packages/renderer-worker/src/parts/Workbench/Workbench.js:73:20)
     at async main (http://localhost:3000/packages/renderer-worker/src/rendererWorkerMain.js:7:3)"`
   const error = new VError(cause, 'Failed to apply color theme "undefined"')
-  jest.mocked(Ajax.getText).mockImplementation(async () => {
+  mockGetText.mockImplementation(async () => {
     return `import * as Command from '../Command/Command.js'
 import * as Css from '../Css/Css.js'
 import * as Logger from '../Logger/Logger.js'
@@ -544,13 +536,13 @@ const getColorThemeUrlWeb = (colorThemeId) => {
 const getColorThemeJsonFromStaticFolder = (colorThemeId) => {
   const url = getColorThemeUrlWeb(colorThemeId)
   // TODO handle error ?
-  return Command.execute(/* Ajax.getJson */ 'Ajax.getJson', /* url */ url)
+  return Command.execute(/* mockGetJson */ 'mockGetJson', /* url */ url)
 }
 
 const getFallbackColorTheme = async () => {
   const assetDir = Platform.getAssetDir()
   const url = \`\${assetDir}/themes/fallback_theme.json\`
-  return Command.execute(/* Ajax.getJson */ 'Ajax.getJson', /* url */ url)
+  return Command.execute(/* mockGetJson */ 'mockGetJson', /* url */ url)
 }
 
 // TODO json parsing should also happen in renderer worker
@@ -647,8 +639,8 @@ export const hydrate = async () => {
     at async main (http://localhost:3000/packages/renderer-worker/src/rendererWorkerMain.js:7:3)\"`,
     type: 'VError',
   })
-  expect(Ajax.getText).toHaveBeenCalledTimes(1)
-  expect(Ajax.getText).toHaveBeenCalledWith('http://localhost:3000/packages/renderer-worker/src/parts/ColorTheme/ColorTheme.js')
+  expect(mockGetText).toHaveBeenCalledTimes(1)
+  expect(mockGetText).toHaveBeenCalledWith('http://localhost:3000/packages/renderer-worker/src/parts/ColorTheme/ColorTheme.js')
 })
 
 test('prepare - regex error', async () => {
@@ -660,7 +652,7 @@ test('prepare - regex error', async () => {
     at async EditorText/lazy/insertLineBreak (http://localhost:3000/packages/renderer-worker/src/parts/ViewletManager/ViewletManager.js:108:24)
     at async handleKeyBinding (http://localhost:3000/packages/renderer-worker/src/parts/KeyBindings/KeyBindings.js:36:3)
     at async handleMessageFromRendererProcess (http://localhost:3000/packages/renderer-worker/src/parts/RendererProcess/RendererProcess.js:45:3)`
-  jest.mocked(Ajax.getText).mockImplementation(async () => {
+  mockGetText.mockImplementation(async () => {
     return `import * as Editor from '../Editor/Editor.js'
 import * as EditOrigin from '../EditOrigin/EditOrigin.js'
 import * as TextDocument from '../TextDocument/TextDocument.js'
@@ -779,7 +771,7 @@ test('prepare - AssertionError', async () => {
     at handleMenuMouseOver (http://localhost:3000/packages/renderer-worker/src/parts/ViewletTitleBarMenuBar/ViewletTitleBarMenuBarHandleMenuMouseOver.js:9:10)
     at TitleBarMenuBar/lazy/handleMenuMouseOver (http://localhost:3000/packages/renderer-worker/src/parts/ViewletManager/ViewletManager.js:108:30)
     at async handleMessageFromRendererProcess (http://localhost:3000/packages/renderer-worker/src/parts/RendererProcess/RendererProcess.js:45:3)`
-  jest.mocked(Ajax.getText).mockImplementation(async () => {
+  mockGetText.mockImplementation(async () => {
     return `import * as Assert from '../Assert/Assert.ts'
 import * as Menu from '../Menu/Menu.js'
 import * as MenuEntries from '../MenuEntries/MenuEntries.js'
@@ -884,7 +876,7 @@ test('prepare - AssertionError - ignored codeFrame stack lines', async () => {
     at Expect.checkSingleElementCondition (http://localhost:3000/packages/test-worker/dist/testWorkerMain.js:2391:13)
     at async test (about.open.ts:13:3)
     at async callFunction (http://localhost:3000/packages/test-worker/dist/testWorkerMain.js:6318:5)`
-  jest.mocked(Ajax.getText).mockImplementation(async (url) => {
+  mockGetText.mockImplementation(async (url) => {
     switch (url) {
       case 'about.open.ts':
         return `export const name = 'about.open'
@@ -923,8 +915,8 @@ export const test = async ({ Locator, expect }) => {
     at async callFunction (http://localhost:3000/packages/test-worker/dist/testWorkerMain.js:6318:5)`,
     type: 'AssertionError',
   })
-  expect(Ajax.getText).toHaveBeenCalledTimes(1)
-  expect(Ajax.getText).toHaveBeenCalledWith('about.open.ts')
+  expect(mockGetText).toHaveBeenCalledTimes(1)
+  expect(mockGetText).toHaveBeenCalledWith('about.open.ts')
 })
 
 test('prepare - Viewlet error', async () => {
@@ -941,7 +933,7 @@ test('prepare - Viewlet error', async () => {
     at async loadSideBarIfVisible (http://localhost:3000/packages/renderer-worker/src/parts/ViewletManager/ViewletManager.js:88:5)
     at async Module.startup (http://localhost:3000/packages/renderer-worker/src/parts/Workbench/Workbench.js:116:3)
     at async main (http://localhost:3000/packages/renderer-worker/src/rendererWorkerMain.js:7:3)`
-  jest.mocked(Ajax.getText).mockImplementation(async () => {
+  mockGetText.mockImplementation(async () => {
     return `import * as Assert from '../Assert/Assert.ts'
 import * as Logger from '../Logger/Logger.js'
 import * as SetBounds from '../SetBounds/SetBounds.js'
@@ -1333,7 +1325,7 @@ test('prepare uses provided source text for file URL stack frames', async () => 
 
   expect(prettyError).toMatchObject({ codeFrame: expect.stringContaining('const = 2') })
   expect(prettyError).toMatchObject({ codeFrame: expect.stringContaining('^') })
-  expect(Ajax.getText).not.toHaveBeenCalled()
+  expect(mockGetText).not.toHaveBeenCalled()
 })
 
 test('prepare - bad stack trace', async () => {
@@ -1342,13 +1334,13 @@ test('prepare - bad stack trace', async () => {
     at Explorer/lazy/() => import('./ViewletExplorerHandlePointerDown.js') (http://localhost:3000/packages/renderer-worker/src/parts/ViewletManager/ViewletManager.js:96:26)
     at Module.execute (http://localhost:3000/packages/renderer-worker/src/parts/Command/Command.js:62:12)
     at handleMessageFromRendererProcess (http://localhost:3000/packages/renderer-worker/src/parts/RendererProcess/RendererProcess.js:45:17)`
-  jest.mocked(Ajax.getText).mockImplementation(async () => {
+  mockGetText.mockImplementation(async () => {
     throw new Error('not found')
   })
   const prettyError = await PrettyError.prepare(error)
   expect(prettyError).toBe(error)
   expect(Logger.warn).not.toHaveBeenCalled()
-  expect(Ajax.getText).not.toHaveBeenCalled()
+  expect(mockGetText).not.toHaveBeenCalled()
 })
 
 test('prepare - first file is anonymous', async () => {
@@ -1357,7 +1349,7 @@ test('prepare - first file is anonymous', async () => {
     at JSON.parse (<anonymous>)
     at Module.parse (/test/packages/renderer-worker/src/parts/Json/Json.js:15:17)
     at WebSocket.handleMessage (/test/packages/renderer-worker/src/parts/IpcParentWithWebSocket/IpcParentWithWebSocket.js:31:34)`
-  jest.mocked(Ajax.getText).mockImplementation(async () => {
+  mockGetText.mockImplementation(async () => {
     return `import { VError } from '../VError/VError.js'
 import * as Character from '../Character/Character.js'
 
@@ -1396,8 +1388,8 @@ export const parse = (content) => {
     type: 'Error',
   })
   expect(Logger.warn).not.toHaveBeenCalled()
-  expect(Ajax.getText).toHaveBeenCalledTimes(1)
-  expect(Ajax.getText).toHaveBeenCalledWith('/test/packages/renderer-worker/src/parts/Json/Json.js')
+  expect(mockGetText).toHaveBeenCalledTimes(1)
+  expect(mockGetText).toHaveBeenCalledWith('/test/packages/renderer-worker/src/parts/Json/Json.js')
 })
 
 test('prepare - bulk replacement error', async () => {
@@ -1414,7 +1406,7 @@ test('prepare - bulk replacement error', async () => {
     at async Module.replaceAllAndPrompt (http://localhost:3000/packages/renderer-worker/src/parts/ReplaceAllAndPrompt/ReplaceAllAndPrompt.js:28:3)
     at async replaceAll (http://localhost:3000/packages/renderer-worker/src/parts/ViewletSearch/ViewletSearchReplaceAll.js:6:20)
     at async executeViewletCommand (http://localhost:3000/packages/renderer-worker/src/parts/Viewlet/Viewlet.js:359:20)`
-  jest.mocked(Ajax.getText).mockImplementation(async () => {
+  mockGetText.mockImplementation(async () => {
     return `import * as GetErrorConstructor from '../GetErrorConstructor/GetErrorConstructor.js'
 import * as GetNewLineIndex from '../GetNewLineIndex/GetNewLineIndex.js'
 import * as JoinLines from '../JoinLines/JoinLines.js'
@@ -1460,8 +1452,8 @@ const constructError = (message, type, name) => {
     type: 'Error',
   })
   expect(Logger.warn).not.toHaveBeenCalled()
-  expect(Ajax.getText).toHaveBeenCalledTimes(1)
-  expect(Ajax.getText).toHaveBeenCalledWith('http://localhost:3000/packages/renderer-worker/src/parts/RestoreJsonRpcError/RestoreJsonRpcError.js')
+  expect(mockGetText).toHaveBeenCalledTimes(1)
+  expect(mockGetText).toHaveBeenCalledWith('http://localhost:3000/packages/renderer-worker/src/parts/RestoreJsonRpcError/RestoreJsonRpcError.js')
 })
 
 test('prepare - command error', async () => {
@@ -1481,7 +1473,7 @@ VError: Failed to execute command: command xyz.sampleCommand not found
     at Module.invoke (http://localhost:3000/static/js/lvce-editor-json-rpc.js:365:18)
     at async Module.handleJsonRpcMessage (http://localhost:3000/packages/renderer-worker/src/parts/HandleJsonRpcMessage/HandleJsonRpcMessage.js:9:24)`,
   }
-  jest.mocked(Ajax.getText).mockImplementation(async () => {
+  mockGetText.mockImplementation(async () => {
     return ''
   })
   const prettyError = await PrettyError.prepare(error)
@@ -1499,6 +1491,6 @@ VError: Failed to execute command: command xyz.sampleCommand not found
     type: 'Error',
   })
   expect(Logger.warn).not.toHaveBeenCalled()
-  expect(Ajax.getText).toHaveBeenCalledTimes(1)
-  expect(Ajax.getText).toHaveBeenCalledWith('http://localhost:3000/remote/test/dist/extensionHostWorkerMain.js')
+  expect(mockGetText).toHaveBeenCalledTimes(1)
+  expect(mockGetText).toHaveBeenCalledWith('http://localhost:3000/remote/test/dist/extensionHostWorkerMain.js')
 })

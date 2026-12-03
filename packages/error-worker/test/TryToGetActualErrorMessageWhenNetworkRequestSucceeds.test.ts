@@ -1,4 +1,3 @@
-import { parse } from '@babel/parser'
 import { beforeEach, expect, jest, test } from '@jest/globals'
 import * as ErrorCodes from '../src/parts/ErrorCodes/ErrorCodes.ts'
 
@@ -6,18 +5,12 @@ beforeEach(() => {
   jest.resetAllMocks()
 })
 
-jest.unstable_mockModule('../src/parts/BabelParser/BabelParser.ts', () => {
-  return {
-    parse: jest.fn(() => {
-      throw new Error('not implemented')
-    }),
-  }
-})
+const mockParse = jest.fn<(code: string) => Promise<Readonly<{ program: Readonly<{ body: readonly unknown[] }> }>>>()
+
+jest.unstable_mockModule('../src/parts/BabelParser/BabelParser.ts', () => ({ parse: mockParse }))
 
 const TryToGetActualErrorMessageWhenNetworkRequestSucceeds =
   await import('../src/parts/TryToGetActualErrorMessageWhenNetworkRequestSucceeds/TryToGetActualErrorMessageWhenNetworkRequestSucceeds.ts')
-
-const BabelParser = await import('../src/parts/BabelParser/BabelParser.ts')
 
 class NoErrorThrownError extends Error {}
 
@@ -47,7 +40,7 @@ class BabelSyntaxError extends SyntaxError {
 }
 
 test('tryToGetActualErrorMessage - syntax error - identifier has already been declared', async () => {
-  jest.mocked(BabelParser.parse).mockImplementation(() => {
+  mockParse.mockImplementation(() => {
     throw new BabelSyntaxError("Identifier 'x' has already been declared. (3:4)", {
       column: 4,
       line: 3,
@@ -72,7 +65,7 @@ export const activate = () => {}
 })
 
 test('tryToGetActualErrorMessage - syntax error - missing semicolon', async () => {
-  jest.mocked(BabelParser.parse).mockImplementation(() => {
+  mockParse.mockImplementation(() => {
     throw new BabelSyntaxError('SyntaxError: Missing semicolon. (1:2)', {
       column: 2,
       line: 1,
@@ -93,7 +86,7 @@ test('tryToGetActualErrorMessage - syntax error - missing semicolon', async () =
 })
 
 test('tryToGetActualErrorMessage - missing content type header', async () => {
-  jest.mocked(BabelParser.parse).mockResolvedValue(parse(''))
+  mockParse.mockResolvedValue({ program: { body: [] } })
   const response = new Response('', {})
   response.headers.delete('Content-Type')
   expect(await TryToGetActualErrorMessageWhenNetworkRequestSucceeds.tryToGetActualErrorMessage(null, 'test://extension.ts', response)).toBe(
