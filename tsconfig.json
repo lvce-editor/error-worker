@@ -6,13 +6,10 @@
       "path": "./packages/build"
     },
     {
-      "path": "./packages/server"
-    },
-    {
       "path": "./packages/e2e"
     },
     {
-      "path": "./packages/memory"
+      "path": "./packages/error-worker"
     }
   ]
 }

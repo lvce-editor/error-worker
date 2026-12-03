@@ -11,13 +11,16 @@ export const reset = (): void => {
 }
 
 export const addError = (error: any): void => {
-  state.errors = [...state.errors, error]
+  const { errors } = state
+  state.errors = [...errors, error]
 }
 
 export const hasRecentErrors = (): boolean => {
-  return state.errors.length > 0
+  const { errors } = state
+  return errors.length > 0
 }
 
 export const getRecentError = (): any => {
-  return state.errors.at(-1)
+  const { errors } = state
+  return errors.at(-1)
 }

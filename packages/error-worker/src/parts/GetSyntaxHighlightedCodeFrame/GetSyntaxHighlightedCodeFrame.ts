@@ -14,16 +14,20 @@ const getTokenDom = (tokenText: string, index: number, lineInfo: readonly string
   ]
 }
 
+const getLineBreak = (index: number, lineCount: number): readonly VirtualDomNode[] => {
+  return index < lineCount - 1 ? [text('\n')] : []
+}
+
 const getLineDom = (lineInfo: readonly string[], index: number, lineInfos: readonly (readonly string[])[]): readonly VirtualDomNode[] => {
-  const hasNewLine = index < lineInfos.length - 1
+  const lineBreak = getLineBreak(index, lineInfos.length)
   return [
     {
-      childCount: lineInfo.length / 2 + Number(hasNewLine),
+      childCount: lineInfo.length / 2 + lineBreak.length,
       className: 'SyntaxHighlightedCodeFrameLine',
       type: VirtualDomElements.Span,
     },
     ...lineInfo.flatMap(getTokenDom),
-    ...(hasNewLine ? [text('\n')] : []),
+    ...lineBreak,
   ]
 }
 

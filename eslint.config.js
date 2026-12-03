@@ -3,6 +3,11 @@ import * as config from '@lvce-editor/eslint-config'
 
 export default defineConfig([
   ...config.default,
+  ...config.recommendedTsconfig,
+  ...config.recommendedVirtualDom,
+  ...config.recommendedNvmrc,
+  ...config.recommendedE2e,
+  ...config.recommendedDevcontainer,
   ...config.recommendedActions,
   {
     rules: {
@@ -17,6 +22,11 @@ export default defineConfig([
       'jest/no-restricted-jest-methods': 'off',
       '@typescript-eslint/prefer-readonly-parameter-types': 'off',
     },
+  },
+  {
+    // This repository builds and tests with Node 26.
+    files: ['.nvmrc'],
+    rules: { 'nvmrc/valid-version': ['error', { maximumVersion: '26.12.1' }] },
   },
   {
     // The pinned application supplies its own Node runtime.
