@@ -10,7 +10,7 @@ import * as IsBabelParseError from '../IsBabelParseError/IsBabelParseError.ts'
 import { isExternal } from '../IsExternal/IsExternal.ts'
 import * as Url from '../Url/Url.ts'
 
-const getErrorInDependencies = async (text: string, url: string, dependencies: readonly Dependency[], seenUrls: any): Promise<void> => {
+const getErrorInDependencies = async (text: string, url: string, dependencies: readonly Dependency[], seenUrls: string[]): Promise<void> => {
   for (const dependency of dependencies) {
     const dependencyUrl = Url.getAbsoluteUrl(dependency.relativePath, url)
     if (isExternal(dependencyUrl) || seenUrls.includes(dependencyUrl)) {
@@ -29,7 +29,7 @@ const getErrorInDependencies = async (text: string, url: string, dependencies: r
   }
 }
 
-export const tryToGetActualErrorMessage = async (error: any, url: string, response: Response, seenUrls: readonly string[] = []): Promise<string> => {
+export const tryToGetActualErrorMessage = async (error: unknown, url: string, response: Response, seenUrls: string[] = []): Promise<string> => {
   let text
   try {
     text = await response.text()
@@ -47,13 +47,12 @@ export const tryToGetActualErrorMessage = async (error: any, url: string, respon
   }
   const dependencies = GetBabelAstDependencies.getBabelAstDependencies(ast)
   await getErrorInDependencies(text, url, dependencies, seenUrls)
-  if (ContentSecurityPolicyErrorState.hasRecentErrors()) {
-    const recentError = ContentSecurityPolicyErrorState.getRecentError()
-    // @ts-ignore
+  const recentError = ContentSecurityPolicyErrorState.getRecentError()
+  if (recentError) {
     throw new ContentSecurityPolicyError(recentError.violatedDirective, recentError.sourceFile, recentError.lineNumber, recentError.columnNumber)
   }
   const contentType = response.headers.get('Content-Type')
-  if (url.endsWith('.ts') && contentType === null) {
+  if (contentType === null && url.endsWith('.ts')) {
     return `Failed to import ${url}: Missing Content-Type header for javascript`
   }
   return `Failed to import ${url}: Unknown Network Error`

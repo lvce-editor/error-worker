@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { beforeEach, expect, jest, test } from '@jest/globals'
 import * as ErrorCodes from '../src/parts/ErrorCodes/ErrorCodes.ts'
 
@@ -6,47 +5,42 @@ beforeEach(() => {
   jest.resetAllMocks()
 })
 
-jest.unstable_mockModule('../src/parts/BabelParser/BabelParser.ts', () => {
-  return {
-    parse: jest.fn(() => {
-      throw new Error('not implemented')
-    }),
-  }
-})
+const mockParse = jest.fn<(code: string) => Promise<Readonly<{ program: Readonly<{ body: readonly unknown[] }> }>>>()
+
+jest.unstable_mockModule('../src/parts/BabelParser/BabelParser.ts', () => ({ parse: mockParse }))
 
 const TryToGetActualErrorMessageWhenNetworkRequestSucceeds =
   await import('../src/parts/TryToGetActualErrorMessageWhenNetworkRequestSucceeds/TryToGetActualErrorMessageWhenNetworkRequestSucceeds.ts')
 
-const BabelParser = await import('../src/parts/BabelParser/BabelParser.ts')
-
 class NoErrorThrownError extends Error {}
 
 /**
- *
- * @param {any} promise
- * @returns {Promise<Error>}
- *  */
-const getError = async (promise) => {
+
+@param {any} promise
+@returns {Promise<Error>}
+*/
+const getError = async (promise: Promise<unknown>): Promise<Error> => {
   try {
     await promise
     throw new NoErrorThrownError()
   } catch (error) {
-    // @ts-ignore
-    return error
+    if (error instanceof Error) return error
+    throw error
   }
 }
 
 class BabelSyntaxError extends SyntaxError {
-  constructor(message, loc) {
+  readonly code = ErrorCodes.BABEL_PARSER_SYNTAX_ERROR
+  readonly loc: { readonly column: number; readonly line: number }
+
+  constructor(message: string, loc: { readonly column: number; readonly line: number }) {
     super(message)
-    this.code = ErrorCodes.BABEL_PARSER_SYNTAX_ERROR
     this.loc = loc
   }
 }
 
 test('tryToGetActualErrorMessage - syntax error - identifier has already been declared', async () => {
-  // @ts-ignore
-  BabelParser.parse.mockImplementation(() => {
+  mockParse.mockImplementation(() => {
     throw new BabelSyntaxError("Identifier 'x' has already been declared. (3:4)", {
       column: 4,
       line: 3,
@@ -71,8 +65,7 @@ export const activate = () => {}
 })
 
 test('tryToGetActualErrorMessage - syntax error - missing semicolon', async () => {
-  // @ts-ignore
-  BabelParser.parse.mockImplementation(() => {
+  mockParse.mockImplementation(() => {
     throw new BabelSyntaxError('SyntaxError: Missing semicolon. (1:2)', {
       column: 2,
       line: 1,
@@ -93,14 +86,7 @@ test('tryToGetActualErrorMessage - syntax error - missing semicolon', async () =
 })
 
 test('tryToGetActualErrorMessage - missing content type header', async () => {
-  // @ts-ignore
-  BabelParser.parse.mockImplementation(() => {
-    return {
-      program: {
-        body: [],
-      },
-    }
-  })
+  mockParse.mockResolvedValue({ program: { body: [] } })
   const response = new Response('', {})
   response.headers.delete('Content-Type')
   expect(await TryToGetActualErrorMessageWhenNetworkRequestSucceeds.tryToGetActualErrorMessage(null, 'test://extension.ts', response)).toBe(

@@ -1,4 +1,5 @@
 /* eslint-disable sonarjs/super-linear-regex */
+import type { VirtualDomNode } from '@lvce-editor/virtual-dom-worker'
 import * as Ajax from '../Ajax/Ajax.ts'
 import * as CleanStack from '../CleanStack/CleanStack.ts'
 import * as CodeFrameColumns from '../CodeFrameColumns/CodeFrameColumns.ts'
@@ -20,7 +21,21 @@ export interface PrepareOptions {
   readonly tokenizerPath?: string
 }
 
-const addSyntaxHighlightedCodeFrame = async (prettyError: any, options: PrepareOptions): Promise<any> => {
+interface ErrorDetails {
+  readonly _error?: unknown
+  readonly category?: unknown
+  readonly codeFrame?: string | undefined
+  readonly message?: string
+  readonly name?: string
+  readonly originalCodeFrame?: string
+  readonly originalStack?: string
+  readonly stack?: string | undefined
+  readonly stderr?: unknown
+  readonly syntaxHighlightedCodeFrame?: readonly VirtualDomNode[]
+  readonly type?: string
+}
+
+const addSyntaxHighlightedCodeFrame = async (prettyError: ErrorDetails, options: PrepareOptions): Promise<ErrorDetails> => {
   const syntaxHighlightedCodeFrame = await SyntaxHighlightCodeFrame.syntaxHighlightCodeFrame(prettyError?.codeFrame, options.tokenizerPath)
   if (!syntaxHighlightedCodeFrame) {
     return prettyError
@@ -31,16 +46,7 @@ const addSyntaxHighlightedCodeFrame = async (prettyError: any, options: PrepareO
   }
 }
 
-const prepareErrorMessageWithCodeFrame = (error: any) => {
-  if (!error) {
-    return {
-      _error: error,
-      codeFrame: undefined,
-      message: error,
-      stack: undefined,
-      type: 'Error',
-    }
-  }
+const prepareErrorMessageWithCodeFrame = (error: ErrorDetails) => {
   const message = getErrorMessage(error)
   const lines = CleanStack.cleanStack(error.stack)
   const relevantStack = FormatStack.formatStack(lines, Location.getOrigin())
@@ -79,7 +85,7 @@ const toAbsoluteUrl = (file: string, relativePath: string) => {
   return url.href
 }
 
-const getType = (error: any): string => {
+const getType = (error: ErrorDetails): string => {
   const constructorName = error?.constructor?.name
   if (constructorName === 'DOMException') {
     return constructorName
@@ -106,14 +112,14 @@ const getIgnoredCodeFrameStackLines = (options: PrepareOptions): readonly string
   return options.ignoredCodeFrameStackLines || []
 }
 
-const prepareErrorMessageWithoutCodeFrame = async (error: any, options: PrepareOptions) => {
+const prepareErrorMessageWithoutCodeFrame = async (error: ErrorDetails, options: PrepareOptions) => {
   try {
     const lines = CleanStack.cleanStack(error.stack)
     const ignoredStackLines = getIgnoredCodeFrameStackLines(options)
     const file = getFile(lines, ignoredStackLines)
-    let match = file.match(RE_PATH_1)
-    match ||= file.match(RE_PATH_2)
-    match ||= file.match(RE_PATH_3)
+    let match = RE_PATH_1.exec(file)
+    match ||= RE_PATH_2.exec(file)
+    match ||= RE_PATH_3.exec(file)
     if (!match) {
       return error
     }
@@ -178,7 +184,8 @@ const prepareErrorMessageWithoutCodeFrame = async (error: any, options: PrepareO
   }
 }
 
-export const prepare = async (error: any, options: PrepareOptions = {}) => {
+export const prepare = async (value: unknown, options: PrepareOptions = {}) => {
+  const error = value as ErrorDetails | null | undefined
   if (error && error.message && error.codeFrame) {
     const prettyError = prepareErrorMessageWithCodeFrame(error)
     return addSyntaxHighlightedCodeFrame(prettyError, options)
@@ -187,17 +194,19 @@ export const prepare = async (error: any, options: PrepareOptions = {}) => {
     const prettyError = await prepareErrorMessageWithoutCodeFrame(error, options)
     return addSyntaxHighlightedCodeFrame(prettyError, options)
   }
-  return error
+  return value
 }
 
-export const print = (error: any, prefix = '') => {
+export const print = (value: unknown, prefix = '') => {
+  const error = value as ErrorDetails | null | undefined
   if (IsFirefox.isFirefox()) {
     // Firefox does not support printing codeframe with error stack
     if (error && error._error) {
+      // eslint-disable-next-line @typescript-eslint/no-base-to-string -- Firefox displays the original thrown value, including non-Error objects.
       Logger.error(`${prefix}${error._error}`)
       return
     }
-    Logger.error(`${prefix}${error}`)
+    Logger.error(`${prefix}${value}`)
     return
   }
   if (error && error.type && error.message && error.codeFrame) {
@@ -220,15 +229,16 @@ export const print = (error: any, prefix = '') => {
     Logger.error(`${prefix}null`)
     return
   }
-  Logger.error(`${prefix}${error}`)
+  Logger.error(`${prefix}${value}`)
 }
 
-export const getMessage = (error: any) => {
+export const getMessage = (value: unknown) => {
+  const error = value as ErrorDetails | null | undefined
   if (error && error.type && error.message) {
     return formatMessageWithType(error.type, error.message)
   }
   if (error && error.message) {
     return formatMessageWithType(error.constructor.name, error.message)
   }
-  return `Error: ${error}`
+  return `Error: ${value}`
 }

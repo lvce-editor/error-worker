@@ -1,7 +1,7 @@
 import * as HttpStatusCode from '../HttpStatusCode/HttpStatusCode.ts'
 import * as TryToGetActualErrorMessageWhenNetworkRequestSucceeds from '../TryToGetActualErrorMessageWhenNetworkRequestSucceeds/TryToGetActualErrorMessageWhenNetworkRequestSucceeds.ts'
 
-export const tryToGetActualImportErrorMessage = async (url: string, error: any): Promise<string> => {
+export const tryToGetActualImportErrorMessage = async (url: string, error: unknown): Promise<string> => {
   let response
   try {
     response = await fetch(url)

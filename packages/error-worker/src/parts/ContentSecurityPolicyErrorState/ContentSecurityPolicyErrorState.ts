@@ -1,5 +1,7 @@
+type Violation = Pick<SecurityPolicyViolationEvent, 'columnNumber' | 'lineNumber' | 'sourceFile' | 'violatedDirective'>
+
 interface State {
-  errors: readonly any[]
+  errors: readonly Violation[]
 }
 
 const state: State = {
@@ -10,7 +12,7 @@ export const reset = (): void => {
   state.errors = []
 }
 
-export const addError = (error: any): void => {
+export const addError = (error: Violation): void => {
   const { errors } = state
   state.errors = [...errors, error]
 }
@@ -20,7 +22,7 @@ export const hasRecentErrors = (): boolean => {
   return errors.length > 0
 }
 
-export const getRecentError = (): any => {
+export const getRecentError = (): Violation | undefined => {
   const { errors } = state
   return errors.at(-1)
 }
