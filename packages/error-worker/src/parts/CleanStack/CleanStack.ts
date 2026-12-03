@@ -1,4 +1,3 @@
-// @ts-nocheck
 /* eslint-disable sonarjs/super-linear-regex */
 import * as Assert from '../Assert/Assert.ts'
 import * as SplitLines from '../SplitLines/SplitLines.ts'
@@ -20,19 +19,19 @@ const RE_ASSERT = /^\s*at .*\/Assert\.js/
 const RE_CONSTRUCT_ERROR = /^\s*at constructError /
 const RE_NODE_INTERNAL = /\(node:internal/
 
-const isInternalLine = (line) => {
+const isInternalLine = (line: string) => {
   return RE_AT_PROMISE_INDEX.test(line)
 }
 
-const isRelevantLine = (line) => {
+const isRelevantLine = (line: string) => {
   return !isInternalLine(line)
 }
 
-const isNormalStackLine = (line) => {
+const isNormalStackLine = (line: string) => {
   return (RE_AT.test(line) && !RE_AT_PROMISE_INDEX.test(line)) || RE_PATH_2.test(line) || RE_PATH_3.test(line)
 }
 
-const isApplicationUsefulLine = (line, index) => {
+const isApplicationUsefulLine = (line: string, index: number) => {
   if (index === 0) {
     return !RE_ASSERT.test(line)
   }
@@ -46,7 +45,7 @@ const isApplicationUsefulLine = (line, index) => {
   )
 }
 
-const cleanLine = (line) => {
+const cleanLine = (line: string) => {
   if (RE_FIREFOX_FRAME.test(line)) {
     const separatorIndex = line.indexOf('@')
     const functionName = line.slice(0, separatorIndex)
@@ -59,22 +58,22 @@ const cleanLine = (line) => {
   if (line.startsWith('    at Module.')) {
     return '    at ' + line.slice('    at Module.'.length)
   }
-  const objectAsMatch = line.match(RE_OBJECT_AS)
+  const objectAsMatch = RE_OBJECT_AS.exec(line)
   if (objectAsMatch) {
     return '    at ' + objectAsMatch[1] + line.slice(objectAsMatch[0].length)
   }
-  const objectMatch = line.match(RE_OBJECT)
+  const objectMatch = RE_OBJECT.exec(line)
   if (objectMatch) {
     return '    at ' + objectMatch[1] + line.slice(objectMatch[0].length)
   }
-  const asyncObjectMatch = line.match(RE_ASYNC_OBJECT)
+  const asyncObjectMatch = RE_ASYNC_OBJECT.exec(line)
   if (asyncObjectMatch) {
     return '    at async ' + asyncObjectMatch[1] + line.slice(asyncObjectMatch[0].length)
   }
   return line
 }
 
-const getDetails = (lines) => {
+const getDetails = (lines: readonly string[]) => {
   const index = lines.findIndex(isNormalStackLine)
   return {
     actualStack: lines.slice(index).map(cleanLine),
@@ -82,15 +81,12 @@ const getDetails = (lines) => {
   }
 }
 
-const mergeCustom = (custom, relevantStack) => {
+const mergeCustom = (custom: readonly string[], relevantStack: readonly string[]) => {
   if (custom.length === 0) {
     return relevantStack
   }
   const firstLine = custom[0]
-  if (RE_PATH_1.test(firstLine)) {
-    return [`    at ${firstLine}`, ...relevantStack]
-  }
-  if (RE_PATH_2.test(firstLine)) {
+  if (RE_PATH_1.test(firstLine) || RE_PATH_2.test(firstLine)) {
     return [`    at ${firstLine}`, ...relevantStack]
   }
   if (RE_PATH_3.test(firstLine)) {
@@ -99,8 +95,9 @@ const mergeCustom = (custom, relevantStack) => {
   return relevantStack
 }
 
-export const cleanStack = (stack) => {
-  Assert.string(stack)
+export const cleanStack = (value: unknown) => {
+  Assert.string(value)
+  const stack = value as string
   const lines = SplitLines.splitLines(stack)
   const { actualStack, custom } = getDetails(lines)
   const relevantStack = actualStack.filter(isRelevantLine).filter(isApplicationUsefulLine)

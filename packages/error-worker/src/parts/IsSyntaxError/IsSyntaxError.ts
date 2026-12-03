@@ -1,3 +1,3 @@
-export const isSyntaxError = (error: unknown): boolean => {
+export const isSyntaxError = (error: unknown): error is SyntaxError => {
   return error instanceof SyntaxError
 }

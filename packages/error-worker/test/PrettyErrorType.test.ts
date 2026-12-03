@@ -7,8 +7,7 @@ test('prepare preserves an error name when the constructor is Error', async () =
     name: { value: 'TypeError' },
     stack: { value: 'TypeError: setting has an invalid type\n    at test (test.js:1:1)' },
   })
-  // @ts-ignore
-  error.codeFrame = 'setting has an invalid type'
+  Object.assign(error, { codeFrame: 'setting has an invalid type' })
 
   const result = await PrettyError.prepare(error)
 

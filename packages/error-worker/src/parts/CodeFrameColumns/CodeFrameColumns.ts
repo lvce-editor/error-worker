@@ -1,17 +1,32 @@
-// @ts-nocheck
 // based on https://github.com/babel/babel/blob/6be6e04f396f03feace4431f709564a8d842163a/packages/babel-code-frame/src/index.ts (License MIT)
 import * as Character from '../Character/Character.ts'
 
 /**
- * RegExp to test for newlines in terminal.
- */
+RegExp to test for newlines in terminal.
+*/
 
 const NEWLINE = /\n/
 
 /**
- * Extract what lines should be marked and highlighted.
- */
-const getMarkerLines = (loc, source, opts) => {
+Extract what lines should be marked and highlighted.
+*/
+interface Position {
+  readonly column?: number
+  readonly line?: number
+}
+
+interface Location {
+  readonly end?: Position
+  readonly start?: Position
+}
+
+interface FrameOptions {
+  readonly linesAbove?: number
+  readonly linesBelow?: number
+  readonly message?: string
+}
+
+const getMarkerLines = (loc: Location, source: readonly string[], opts: FrameOptions) => {
   const startLoc = {
     column: 0,
     line: -1,
@@ -39,7 +54,7 @@ const getMarkerLines = (loc, source, opts) => {
   }
 
   const lineDiff = endLine - startLine
-  const markerLines = {}
+  const markerLines: Record<number, true | [column: number, length: number] | undefined> = {}
 
   if (lineDiff) {
     for (let i = 0; i <= lineDiff; i++) {
@@ -68,10 +83,10 @@ const getMarkerLines = (loc, source, opts) => {
   return { end, markerLines, start }
 }
 
-export const create = (rawLines, loc, opts = {}) => {
+export const create = (rawLines: string, loc: Location, opts: FrameOptions = {}) => {
   const lines = rawLines.split(NEWLINE)
   const { end, markerLines, start } = getMarkerLines(loc, lines, opts)
-  const hasColumns = loc.start && typeof loc.start.column === 'number'
+  const hasColumns = typeof loc.start?.column === 'number'
 
   const numberMaxWidth = String(end).length
 
@@ -103,7 +118,7 @@ export const create = (rawLines, loc, opts = {}) => {
     })
     .join(Character.NewLine)
 
-  if (opts.message && !hasColumns) {
+  if (!hasColumns && opts.message) {
     frame = `${' '.repeat(numberMaxWidth + 1)}${opts.message}\n${frame}`
   }
 

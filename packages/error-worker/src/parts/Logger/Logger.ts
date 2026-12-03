@@ -1,7 +1,7 @@
-export const warn = (...args: readonly any[]) => {
+export const warn = (...args: readonly unknown[]) => {
   console.warn(...args)
 }
 
-export const error = (...args: readonly any[]) => {
+export const error = (...args: readonly unknown[]) => {
   console.error(...args)
 }

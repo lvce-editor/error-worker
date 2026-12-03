@@ -1,5 +1,5 @@
+import * as Babel from '@babel/types'
 import { expect, test, jest } from '@jest/globals'
-import * as BabelNodeType from '../src/parts/BabelNodeType/BabelNodeType.ts'
 import * as Walk from '../src/parts/Walk/Walk.ts'
 
 test('walk - empty node', () => {
@@ -9,10 +9,7 @@ test('walk - empty node', () => {
 })
 
 test('walk - array of nodes', () => {
-  const nodes = [
-    { name: 'a', type: BabelNodeType.Identifier },
-    { name: 'b', type: BabelNodeType.Identifier },
-  ]
+  const nodes = [Babel.identifier('a'), Babel.identifier('b')]
   const visitor = jest.fn()
   Walk.walk(nodes, visitor, [])
   expect(visitor).toHaveBeenCalledTimes(2)
@@ -21,13 +18,7 @@ test('walk - array of nodes', () => {
 })
 
 test('walk - file node', () => {
-  const node = {
-    program: {
-      body: [],
-      type: BabelNodeType.Program,
-    },
-    type: BabelNodeType.File,
-  }
+  const node = Babel.file(Babel.program([]))
   const visitor = jest.fn()
   Walk.walk(node, visitor, [])
   expect(visitor).toHaveBeenCalledWith(node, [])
@@ -35,10 +26,7 @@ test('walk - file node', () => {
 })
 
 test('walk - program node', () => {
-  const node = {
-    body: [{ name: 'test', type: BabelNodeType.Identifier }],
-    type: BabelNodeType.Program,
-  }
+  const node = Babel.program([Babel.expressionStatement(Babel.identifier('test'))])
   const visitor = jest.fn()
   Walk.walk(node, visitor, [])
   expect(visitor).toHaveBeenCalledWith(node, [])
@@ -46,13 +34,7 @@ test('walk - program node', () => {
 })
 
 test('walk - export named declaration', () => {
-  const node = {
-    declaration: {
-      declarations: [],
-      type: BabelNodeType.VariableDeclaration,
-    },
-    type: BabelNodeType.ExportNamedDeclaration,
-  }
+  const node = Babel.exportNamedDeclaration(Babel.variableDeclaration('const', []))
   const visitor = jest.fn()
   Walk.walk(node, visitor, [])
   expect(visitor).toHaveBeenCalledWith(node, [])
@@ -60,10 +42,7 @@ test('walk - export named declaration', () => {
 })
 
 test('walk - variable declaration', () => {
-  const node = {
-    declarations: [{ id: { name: 'x', type: BabelNodeType.Identifier }, type: BabelNodeType.VariableDeclarator }],
-    type: BabelNodeType.VariableDeclaration,
-  }
+  const node = Babel.variableDeclaration('const', [Babel.variableDeclarator(Babel.identifier('x'))])
   const visitor = jest.fn()
   Walk.walk(node, visitor, [])
   expect(visitor).toHaveBeenCalledWith(node, [])
@@ -71,13 +50,7 @@ test('walk - variable declaration', () => {
 })
 
 test('walk - arrow function expression', () => {
-  const node = {
-    body: {
-      body: [],
-      type: BabelNodeType.BlockStatement,
-    },
-    type: BabelNodeType.ArrowFunctionExpression,
-  }
+  const node = Babel.arrowFunctionExpression([], Babel.blockStatement([]))
   const visitor = jest.fn()
   Walk.walk(node, visitor, [])
   expect(visitor).toHaveBeenCalledWith(node, [])
@@ -85,13 +58,7 @@ test('walk - arrow function expression', () => {
 })
 
 test('walk - expression statement', () => {
-  const node = {
-    expression: {
-      callee: { name: 'test', type: BabelNodeType.Identifier },
-      type: BabelNodeType.CallExpression,
-    },
-    type: BabelNodeType.ExpressionStatement,
-  }
+  const node = Babel.expressionStatement(Babel.callExpression(Babel.identifier('test'), []))
   const visitor = jest.fn()
   Walk.walk(node, visitor, [])
   expect(visitor).toHaveBeenCalledWith(node, [])
@@ -99,13 +66,7 @@ test('walk - expression statement', () => {
 })
 
 test('walk - await expression', () => {
-  const node = {
-    argument: {
-      callee: { name: 'test', type: BabelNodeType.Identifier },
-      type: BabelNodeType.CallExpression,
-    },
-    type: BabelNodeType.AwaitExpression,
-  }
+  const node = Babel.awaitExpression(Babel.callExpression(Babel.identifier('test'), []))
   const visitor = jest.fn()
   Walk.walk(node, visitor, [])
   expect(visitor).toHaveBeenCalledWith(node, [])
@@ -113,13 +74,7 @@ test('walk - await expression', () => {
 })
 
 test('walk - call expression', () => {
-  const node = {
-    callee: {
-      name: 'test',
-      type: BabelNodeType.Identifier,
-    },
-    type: BabelNodeType.CallExpression,
-  }
+  const node = Babel.callExpression(Babel.identifier('test'), [])
   const visitor = jest.fn()
   Walk.walk(node, visitor, [])
   expect(visitor).toHaveBeenCalledWith(node, [])
@@ -127,9 +82,7 @@ test('walk - call expression', () => {
 })
 
 test('walk - unknown node type', () => {
-  const node = {
-    type: 'UnknownType',
-  }
+  const node = { type: 'UnknownType' } as unknown as Babel.Node
   const visitor = jest.fn()
   Walk.walk(node, visitor, [])
   expect(visitor).toHaveBeenCalledWith(node, [])

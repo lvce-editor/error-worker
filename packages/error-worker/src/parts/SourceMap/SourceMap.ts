@@ -72,9 +72,10 @@ const getColumnMapping = (mappings: string, line: number, column: number) => {
   throw new Error('no mapping found')
 }
 
-export const getOriginalPosition = (sourceMap: any, line: number, column: number) => {
+export const getOriginalPosition = (value: unknown, line: number, column: number) => {
   try {
-    Assert.object(sourceMap)
+    Assert.object(value)
+    const sourceMap = value as { readonly mappings: string; readonly sources: readonly string[]; readonly names: readonly string[] }
     Assert.string(sourceMap.mappings)
     Assert.array(sourceMap.sources)
     Assert.array(sourceMap.names)

@@ -1,6 +1,7 @@
+import type { Node } from '@babel/types'
 import * as BabelNodeType from '../BabelNodeType/BabelNodeType.ts'
 
-export const walk = <T>(node: any, visitor: any, accumulator: T): void => {
+export const walk = <T>(node: Node | Node[] | null | undefined, visitor: (node: Node, accumulator: T) => void, accumulator: T): void => {
   if (!accumulator) {
     throw new Error('acc required')
   }
