@@ -9,7 +9,7 @@ export const tryToGetActualImportErrorMessage = async (url: string, error: unkno
     return `Failed to import ${url}: ${error}`
   }
   if (response.ok) {
-    return await TryToGetActualErrorMessageWhenNetworkRequestSucceeds.tryToGetActualErrorMessage(error, url, response)
+    return TryToGetActualErrorMessageWhenNetworkRequestSucceeds.tryToGetActualErrorMessage(error, url, response)
   }
   switch (response.status) {
     case HttpStatusCode.NotFound:
