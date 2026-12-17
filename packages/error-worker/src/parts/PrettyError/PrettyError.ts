@@ -36,7 +36,7 @@ interface ErrorDetails {
 }
 
 const addSyntaxHighlightedCodeFrame = async (prettyError: ErrorDetails, options: PrepareOptions): Promise<ErrorDetails> => {
-  const syntaxHighlightedCodeFrame = await SyntaxHighlightCodeFrame.syntaxHighlightCodeFrame(prettyError?.codeFrame, options.tokenizerPath)
+  const syntaxHighlightedCodeFrame = await SyntaxHighlightCodeFrame.syntaxHighlightCodeFrame(prettyError.codeFrame, options.tokenizerPath)
   if (!syntaxHighlightedCodeFrame) {
     return prettyError
   }
@@ -86,11 +86,12 @@ const toAbsoluteUrl = (file: string, relativePath: string) => {
 }
 
 const getType = (error: ErrorDetails): string => {
-  const constructorName = error?.constructor?.name
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- errors come from untyped input and null-prototype objects have no constructor
+  const constructorName = error.constructor?.name
   if (constructorName === 'DOMException') {
     return constructorName
   }
-  const name = error?.name
+  const { name } = error
   if (name && name !== 'Error') {
     return name
   }
