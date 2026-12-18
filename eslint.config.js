@@ -29,6 +29,13 @@ export default defineConfig([
     rules: { 'nvmrc/valid-version': ['error', { maximumVersion: '26.12.1' }] },
   },
   {
+    // Advisories are published independently of commits, so the bundled dependency audit needs a schedule.
+    files: ['.github/workflows/audit.yml'],
+    rules: {
+      'github-actions/on': 'off',
+    },
+  },
+  {
     // The pinned application supplies its own Node runtime.
     files: ['.github/workflows/integration.yml'],
     rules: { 'github-actions/node-version-file': 'off', 'github-actions/on': 'off' },
