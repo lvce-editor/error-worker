@@ -31,8 +31,23 @@ const options: import('rollup').RollupOptions = {
   ],
 }
 
-export const bundleJs = async () => {
+/**
+ * Bundles the worker and returns the ids of all modules whose code ended up in the output.
+ */
+export const bundleJs = async (): Promise<readonly string[]> => {
   const input = await rollup(options)
   // @ts-ignore
-  await input.write(options.output)
+  const { output } = await input.write(options.output)
+  await input.close()
+  const moduleIds: string[] = []
+  for (const item of output) {
+    if (item.type === 'chunk') {
+      for (const [moduleId, renderedModule] of Object.entries(item.modules)) {
+        if (renderedModule.renderedLength > 0) {
+          moduleIds.push(moduleId)
+        }
+      }
+    }
+  }
+  return moduleIds
 }
