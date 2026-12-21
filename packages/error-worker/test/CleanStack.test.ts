@@ -2,7 +2,7 @@ import { expect, test } from '@jest/globals'
 import { cleanStack } from '../src/parts/CleanStack/CleanStack.ts'
 
 test('formats Firefox stack frames', () => {
-  expect(cleanStack(`TypeError: failed\nfn@http://localhost/app.js:4:27\n@http://localhost/app.js:8:2`)).toEqual([
+  expect(cleanStack(`TypeError: failed\nfn@http://localhost/app.js:4:27\n@http://localhost/app.js:8:2`)).toStrictEqual([
     '  at fn (http://localhost/app.js:4:27)',
     '  at (http://localhost/app.js:8:2)',
   ])
@@ -54,7 +54,7 @@ test('removes node internal stack', () => {
     at async handleKeyBinding$1 (lvce://-/packages/renderer-worker/dist/rendererWorkerMain.js:3816:3)
     at async handleJsonRpcMessage (lvce://-/packages/renderer-worker/dist/rendererWorkerMain.js:892:3)`
 
-  expect(cleanStack(stack)).toEqual([
+  expect(cleanStack(stack)).toStrictEqual([
     `    at create$6 [as create] (file:///C:/Users/test/AppData/Local/Programs/lvce/resources/app/packages/main-process/dist/mainProcessMain.js:2429:11)`,
     `    at async create$i [as create] (file:///C:/Users/test/AppData/Local/Programs/lvce/resources/app/packages/main-process/dist/mainProcessMain.js:3224:18)`,
     `    at async createUtilityProcessRpc (file:///C:/Users/test/AppData/Local/Programs/lvce/resources/app/packages/main-process/dist/mainProcessMain.js:5651:15)`,

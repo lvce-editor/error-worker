@@ -8,7 +8,7 @@ test('getSyntaxHighlightedCodeFrame', () => {
     ['throw', 'Token Keyword', ' value', 'Token Text'],
   ])
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 2,
       className: 'SyntaxHighlightedCodeFrame',
