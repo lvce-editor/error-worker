@@ -25,7 +25,7 @@ test.each([
   const text = text2
   const ast = await parse(text)
   const dependencies = getBabelAstDependencies(ast)
-  expect(dependencies).toEqual([
+  expect(dependencies).toStrictEqual([
     {
       end: value,
       relativePath: './add.js',

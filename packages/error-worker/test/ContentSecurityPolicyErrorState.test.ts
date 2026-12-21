@@ -28,5 +28,5 @@ test('getRecentError', () => {
     violatedDirective: 'script-src-elem',
   }
   ContentSecurityPolicyErrorState.addError(error)
-  expect(ContentSecurityPolicyErrorState.getRecentError()).toEqual(error)
+  expect(ContentSecurityPolicyErrorState.getRecentError()).toStrictEqual(error)
 })

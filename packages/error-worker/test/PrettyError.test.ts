@@ -63,7 +63,7 @@ test('prepare - syntax highlighted code frame', async () => {
 
   const prettyError = await PrettyError.prepare(error, { tokenizerPath: '/tokenize-javascript.js' })
 
-  expect(mockRpc.invocations).toEqual([['Tokenizer.tokenizeCodeBlock', 'const value = 1', 'javascript', '/tokenize-javascript.js']])
+  expect(mockRpc.invocations).toStrictEqual([['Tokenizer.tokenizeCodeBlock', 'const value = 1', 'javascript', '/tokenize-javascript.js']])
   expect(prettyError).toHaveProperty('syntaxHighlightedCodeFrame', [
     {
       childCount: 1,
@@ -115,7 +115,7 @@ test('prepare - returns the pretty error when syntax highlighting fails', async 
   })
   expect(prettyError).not.toHaveProperty('syntaxHighlightedCodeFrame')
   expect(Logger.warn).toHaveBeenCalledWith('Failed to syntax highlight code frame: Error: Tokenizer failed')
-  expect(mockRpc.invocations).toEqual([['Tokenizer.tokenizeCodeBlock', 'const value = 1', 'javascript', '/tokenize-javascript.js']])
+  expect(mockRpc.invocations).toStrictEqual([['Tokenizer.tokenizeCodeBlock', 'const value = 1', 'javascript', '/tokenize-javascript.js']])
 })
 
 test('prepare - fetch codeFrame', async () => {
@@ -146,7 +146,7 @@ test('prepare - fetch codeFrame', async () => {
     at async Object.handleKeyBinding [as KeyBindings.handleKeyBinding] (test:///packages/renderer-worker/src/parts/KeyBindings/KeyBindings.js:36:3)
     at async handleMessageFromRendererProcess (test:///packages/renderer-worker/src/parts/RendererProcess/RendererProcess.js:45:3)`
   const prettyError = await PrettyError.prepare(error)
-  expect(prettyError).toEqual({
+  expect(prettyError).toStrictEqual({
     _error: error,
     codeFrame: `  2 |   const { menus } = state
   3 |   const menu = menus.at(-1)
@@ -212,7 +212,7 @@ const execute = () => {
   at async TitleBarMenuBar/lazy/handleMenuMouseDown (test://packages/renderer-worker/dist/rendererWorkerMain.js:7329:28)
   at async handleMessageFromRendererProcess (test://packages/renderer-worker/dist/rendererWorkerMain.js:897:7)`
   const prettyError = await PrettyError.prepare(error)
-  expect(prettyError).toEqual({
+  expect(prettyError).toStrictEqual({
     _error: error,
     codeFrame: `  2 |
   3 | const execute = () => {
@@ -289,7 +289,7 @@ TitleBarMenuBar/lazy/handleKeyArrowDown@test:///packages/renderer-worker/src/par
 Object.handleKeyBinding@test:///packages/renderer-worker/src/parts/KeyBindings/KeyBindings.js:36:3
 handleMessageFromRendererProcess@test:///packages/renderer-worker/src/parts/RendererProcess/RendererProcess.js:45:3`
   const prettyError = await PrettyError.prepare(error)
-  expect(prettyError).toEqual({
+  expect(prettyError).toStrictEqual({
     _error: error,
     codeFrame: `  2 |   const { menus } = state
   3 |   const menu = menus.at(-1)
@@ -371,7 +371,7 @@ export const getBulkReplacementEdits = (matches) => {
     at async Search/lazy/replaceAll (test:///packages/renderer-worker/src/parts/ViewletManager/ViewletManager.js:107:24)
     at async handleMessageFromRendererProcess (test:///packages/renderer-worker/src/parts/RendererProcess/RendererProcess.js:45:3)`
   const prettyError = await PrettyError.prepare(error)
-  expect(prettyError).toEqual({
+  expect(prettyError).toStrictEqual({
     _error: error,
     codeFrame: `  20 |     }
   21 |   }
@@ -408,7 +408,7 @@ export const textSearch = (scheme, root, query) => {
     at async handleInput (test:///packages/renderer-worker/src/parts/ViewletManager/ViewletManager.js:51:24)
     at async handleMessageFromRendererProcess (test:///packages/renderer-worker/src/parts/RendererProcess/RendererProcess.js:45:3)`
   const prettyError = await PrettyError.prepare(error)
-  expect(prettyError).toEqual({
+  expect(prettyError).toStrictEqual({
     _error: error,
     codeFrame: `  2 |
   3 | export const textSearch = (scheme, root, query) => {
@@ -455,7 +455,7 @@ test('prepare - VError with code frame', async () => {
     throw new Error('not implemented')
   })
   const prettyError = await PrettyError.prepare(error)
-  expect(prettyError).toEqual({
+  expect(prettyError).toStrictEqual({
     _error: error,
     codeFrame: `  30 |
   31 | export const getColorThemeJson = async (colorThemeId) => {
@@ -623,7 +623,7 @@ export const hydrate = async () => {
 `
   })
   const prettyError = await PrettyError.prepare(error)
-  expect(prettyError).toEqual({
+  expect(prettyError).toStrictEqual({
     _error: error,
     codeFrame: `  80 | const applyColorTheme = async (colorThemeId) => {
   81 |   try {
@@ -744,7 +744,7 @@ export const insertLineBreak = async (editor) => {
 `
   })
   const prettyError = await PrettyError.prepare(error)
-  expect(prettyError).toEqual({
+  expect(prettyError).toStrictEqual({
     _error: error,
     codeFrame: `  22 |     return false
   23 |   }
@@ -853,7 +853,7 @@ export const handleMenuMouseOver = async (state, level, index) => {
 `
   })
   const prettyError = await PrettyError.prepare(error)
-  expect(prettyError).toEqual({
+  expect(prettyError).toStrictEqual({
     _error: error,
     codeFrame: `   7 |   Assert.object(state)
    8 |   Assert.number(level)
@@ -901,7 +901,7 @@ export const test = async ({ Locator, expect }) => {
   const prettyError = await PrettyError.prepare(error, {
     ignoredCodeFrameStackLines: ['testWorkerMain.js'],
   })
-  expect(prettyError).toEqual({
+  expect(prettyError).toStrictEqual({
     _error: error,
     codeFrame: `  11 |   await expect(Locator('.DialogContent >> .DialogInfoIcon')).toBeVisible()
   12 |   await expect(Locator('.DialogContent >> .DialogInfoIcon')).toBeVisible()
@@ -1292,7 +1292,7 @@ export const setBounds = (id, left, top, width, height) => {
 `
   })
   const prettyError = await PrettyError.prepare(error)
-  expect(prettyError).toEqual({
+  expect(prettyError).toStrictEqual({
     _error: error,
     codeFrame: `  21 |     state.instances[id].state.$Viewlet.remove()
   22 |   }
@@ -1372,7 +1372,7 @@ export const parse = (content) => {
 `
   })
   const prettyError = await PrettyError.prepare(error)
-  expect(prettyError).toEqual({
+  expect(prettyError).toStrictEqual({
     _error: error,
     codeFrame: `  13 |   // TODO use better json parse to throw more helpful error messages if json is invalid
   14 |   try {
@@ -1432,7 +1432,7 @@ const constructError = (message, type, name) => {
 `
   })
   const prettyError = await PrettyError.prepare(error)
-  expect(prettyError).toEqual({
+  expect(prettyError).toStrictEqual({
     _error: error,
     codeFrame: `  13 |   }
   14 |   if (ErrorConstructor === Error) {
@@ -1477,7 +1477,7 @@ VError: Failed to execute command: command xyz.sampleCommand not found
     return ''
   })
   const prettyError = await PrettyError.prepare(error)
-  expect(prettyError).toEqual({
+  expect(prettyError).toStrictEqual({
     _error: expect.anything(),
     codeFrame: '',
     message: 'Error: Failed to execute command: command xyz.sampleCommand not found',
