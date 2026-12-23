@@ -37,8 +37,7 @@ jobs:
 
   build-release:
     permissions:
-      contents: write
-      id-token: write
+      contents: read
     name: build-release
     needs: ['create-release']
     strategy:
@@ -71,11 +70,37 @@ jobs:
       - run: npm run test-integration
       - run: npm run type-check
       - run: npm run lint
-      - run: npm publish --access public
+      - name: Upload package artifact
         if: matrix.os == 'ubuntu-24.04'
+        uses: actions/upload-artifact@v7
+        with:
+          name: tmp
+          path: ./.tmp/dist
+          include-hidden-files: true
+          if-no-files-found: error
+
+  publish-release:
+    name: publish-release
+    needs: ['create-release', 'build-release']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Download package artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" --name tmp --dir ./.tmp/dist
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: '.nvmrc'
+          registry-url: 'https://registry.npmjs.org'
+      - run: npm publish --access public
         working-directory: ./.tmp/dist
       - name: Publish GitHub release
-        if: matrix.os == 'ubuntu-24.04'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
