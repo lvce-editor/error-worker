@@ -26,7 +26,7 @@ export default defineConfig([
   {
     // This repository builds and tests with Node 26.
     files: ['.nvmrc'],
-    rules: { 'nvmrc/valid-version': ['error', { maximumVersion: '26.12.1' }] },
+    rules: { 'nvmrc/valid-version': ['error', { maximumVersion: '26.15.1' }] },
   },
   {
     // Advisories are published independently of commits, so the bundled dependency audit needs a schedule.
